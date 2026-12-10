@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KALIWOOD | Paralelas & Equipo Artesanal de Calistenia en Madera</title>
+    
+    <!-- Estilos críticos instantáneos para evitar cualquier pantallazo negro antes de cargar Tailwind -->
+    <style>
+        html, body {
+            background-color: #141619;
+            color: #EFECE6;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+
+        #kaliwood-preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: #141619;
+            background-image: radial-gradient(rgba(212, 180, 153, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.65s ease-out, transform 0.65s ease-out, visibility 0.65s;
+        }
+
+        #kaliwood-preloader.splash-exit {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+
+        .preloader-inner {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 24rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        #preloader-svg-box {
+            width: 11.5rem;
+            height: 11.5rem;
+            border-radius: 2.2rem;
+            background-color: #1E2126;
+            border: 1px solid #262A30;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            margin-bottom: 1.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preloader-title {
+            font-weight: 800;
+            font-size: 2rem;
+            letter-spacing: 0.2em;
+            color: #EFECE6;
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .preloader-subtitle {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            color: #8FA89B;
+            font-weight: 600;
+            margin: 0.4rem 0 2rem 0;
+        }
+
+        .preloader-progress-wrap {
+            width: 100%;
+        }
+
+        .preloader-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.6rem;
+        }
+
+        #preloader-status {
+            color: #D4B499;
+        }
+
+        #preloader-percent {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 700;
+            color: #EFECE6;
+        }
+
+        .preloader-track {
+            width: 100%;
+            height: 0.65rem;
+            background-color: #1E2126;
+            border: 1px solid #262A30;
+            border-radius: 9999px;
+            overflow: hidden;
+            padding: 2px;
+            box-sizing: border-box;
+        }
+
+        #preloader-bar {
+            height: 100%;
+            width: 4%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #8FA89B 0%, #D4B499 55%, #C98A7B 100%);
+            transition: width 0.12s ease-out;
+        }
+
+        .preloader-skip {
+            margin-top: 1.75rem;
+            background: transparent;
+            border: none;
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            cursor: pointer;
+        }
+        .preloader-skip:hover {
+            color: #EFECE6;
+        }
+
+        /* Animaciones SVG visibles desde el milisegundo 0 */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        @keyframes drawArc {
+            0% { stroke-dashoffset: 140; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @keyframes subtleFloatLeft {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-2px, -3px); }
+        }
+
+        @keyframes subtleFloatRight {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(2px, -3px); }
+        }
+
+        .svg-logo-anim {
+            animation: pulseGlow 2.4s ease-in-out infinite;
+        }
+
+        .svg-arc-anim {
+            stroke-dasharray: 180;
+            stroke-dashoffset: 140;
+            animation: drawArc 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .paralela-left-anim {
+            animation: subtleFloatLeft 2.2s ease-in-out infinite;
+        }
+
+        .paralela-right-anim {
+            animation: subtleFloatRight 2.2s ease-in-out 0.35s infinite;
+        }
+    </style>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Configuración de paleta de colores Pastel Oscuro en Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            base: '#141619',      // Carbón profundo
+                            card: '#1E2126',      // Pizarra oscuro para tarjetas
+                            elevated: '#262A30',  // Superficie elevada / bordes
+                        },
+                        pastel: {
+                            sand: '#D4B499',      // Madera cálida / Arena pastel
+                            sandHover: '#C29F82',
+                            sage: '#8FA89B',      // Verde salvia apagado
+                            terracotta: '#C98A7B',// Terracota suave
+                            cream: '#EFECE6',     // Texto principal cálido
+                            muted: '#9CA3AF'      // Texto secundario
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para scrollbars y micro-interacciones */
+        body {
+            background-color: #141619;
+            color: #EFECE6;
+            overflow-x: hidden;
+        }
+
+        /* Textura sutil de grano artesanal en el fondo */
+        .wood-grain-bg {
+            background-image: radial-gradient(rgba(212, 180, 153, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Animación suave para el drawer del carrito */
+        .drawer-transition {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Efecto cristal oscuro */
+        .glass-header {
+            background: rgba(20, 22, 25, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Personalización de scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141619;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262A30;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4B499;
+        }
+    </style>
+</head>
+<body class="wood-grain-bg antialiased selection:bg-pastel-sand selection:text-dark-base overflow-hidden">
+
+    <!-- =====================================================================
+         0. PANTALLA DE CARGA INSTANTÁNEA (SPLASH SCREEN / PRELOADER)
+         ===================================================================== -->
+    <div id="kaliwood-preloader">
+        <!-- Resplandores ambientales pastel oscuro -->
+        <div style="position:absolute; width:20rem; height:20rem; background:rgba(212,180,153,0.08); border-radius:9999px; filter:blur(48px); pointer-events:none;"></div>
+        <div style="position:absolute; transform:translate(6rem, 6rem); width:16rem; height:16rem; background:rgba(143,168,155,0.08); border-radius:9999px; filter:blur(48px); pointer-events:none;"></div>
+
+        <!-- Contenedor central tipo icono APK / Taller -->
+        <div class="preloader-inner">
+            
+            <!-- Tarjeta del Isotipo Animado -->
+            <div id="preloader-svg-box">
+                <div style="position:absolute; inset:0; background:linear-gradient(135deg, rgba(212,180,153,0.06), transparent, rgba(201,138,123,0.06)); pointer-events:none;"></div>
+                
+                <!-- Ilustración SVG Isométrica de Par de Mini Paralelas (Visible al instante) -->
+                <svg viewBox="0 0 220 200" class="svg-logo-anim" style="width:100%; height:100%; filter:drop-shadow(0 10px 14px rgba(0,0,0,0.45));" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Arcos geométricos pastel (Verde Salvia & Terracota) -->
+                    <path class="svg-arc-anim" d="M72 42 C45 62, 48 102, 82 115" stroke="#8FA89B" stroke-width="5" stroke-linecap="round"/>
+                    <path class="svg-arc-anim" d="M62 128 L108 102" stroke="#8FA89B" stroke-width="5" stroke-linecap="round"/>
+                    <path class="svg-arc-anim" d="M118 135 C135 162, 175 158, 188 126" stroke="#C98A7B" stroke-width="5" stroke-linecap="round"/>
+                    <path class="svg-arc-anim" d="M124 166 L168 140" stroke="#8FA89B" stroke-width="5" stroke-linecap="round"/>
+
+                    <!-- PARALELA TRASERA (Izquierda superior) -->
+                    <g class="paralela-left-anim">
+                        <path d="M104 54 L120 46 L142 78 L142 90 L114 106 L104 94 Z" fill="#B59377" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M44 92 L114 52 C119 50, 124 57, 119 61 L50 101 Z" fill="#E3C7AE" stroke="#141619" stroke-width="2"/>
+                        <path d="M32 94 L48 86 L70 118 L70 130 L42 146 L32 134 Z" fill="#D4B499" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M42 115 Q52 110 58 122" stroke="#9E7E63" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                    </g>
+
+                    <!-- PARALELA DELANTERA (Derecha inferior) -->
+                    <g class="paralela-right-anim">
+                        <path d="M148 82 L164 74 L186 106 L186 118 L158 134 L148 122 Z" fill="#B59377" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M88 120 L158 80 C163 78, 168 85, 163 89 L94 129 Z" fill="#E3C7AE" stroke="#141619" stroke-width="2"/>
+                        <path d="M76 122 L92 114 L114 146 L114 158 L86 174 L76 162 Z" fill="#D4B499" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M86 143 Q96 138 102 150" stroke="#9E7E63" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Logotipo Tipográfico -->
+            <h1 class="preloader-title">KALIWOOD</h1>
+            <p class="preloader-subtitle">Calistenia Artesanal</p>
+
+            <!-- Barra de Progreso Fluida + Porcentaje -->
+            <div class="preloader-progress-wrap">
+                <div class="preloader-meta">
+                    <span id="preloader-status">Seleccionando madera noble...</span>
+                    <span id="preloader-percent">4%</span>
+                </div>
+
+                <!-- Track de progreso -->
+                <div class="preloader-track">
+                    <div id="preloader-bar"></div>
+                </div>
+            </div>
+
+            <!-- Botón discreto por si el usuario desea entrar directo -->
+            <button onclick="finishPreloader()" class="preloader-skip">
+                Entrar directo al taller →
+            </button>
+        </div>
+    </div>
+
+    <!-- Script inmediato para arrancar la barra de carga en el instante 0 sin esperar recursos externos -->
+    <script>
+        (function() {
+            const loadingStages = [
+                { threshold: 0,  text: 'Seleccionando madera noble...' },
+                { threshold: 25, text: 'Lijando y suavizando vetas...' },
+                { threshold: 52, text: 'Ensamblando soportes trapezoidales...' },
+                { threshold: 78, text: 'Aplicando cera natural protectora...' },
+                { threshold: 94, text: '¡Taller KALIWOOD listo!' }
+            ];
+
+            let progress = 4;
+            const bar = document.getElementById('preloader-bar');
+            const percentEl = document.getElementById('preloader-percent');
+            const statusEl = document.getElementById('preloader-status');
+
+            window.finishPreloader = function() {
+                clearInterval(window._kaliwoodLoaderTimer);
+                const preloader = document.getElementById('kaliwood-preloader');
+                if (preloader) {
+                    preloader.classList.add('splash-exit');
+                    document.body.classList.remove('overflow-hidden');
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 680);
+                }
+            };
+
+            window._kaliwoodLoaderTimer = setInterval(() => {
+                const step = progress < 70 ? Math.floor(Math.random() * 5) + 3 : Math.floor(Math.random() * 4) + 2;
+                progress = Math.min(progress + step, 100);
+
+                if (bar) bar.style.width = progress + '%';
+                if (percentEl) percentEl.textContent = progress + '%';
+
+                if (statusEl) {
+                    for (let i = loadingStages.length - 1; i >= 0; i--) {
+                        if (progress >= loadingStages[i].threshold) {
+                            if (statusEl.textContent !== loadingStages[i].text) {
+                                statusEl.textContent = loadingStages[i].text;
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                if (progress >= 100) {
+                    clearInterval(window._kaliwoodLoaderTimer);
+                    setTimeout(window.finishPreloader, 350);
+                }
+            }, 40);
+        })();
+    </script>
+
+    <!-- =====================================================================
+         1. HEADER / NAVEGACIÓN PRINCIPAL
+         ===================================================================== -->
+    <header class="glass-header fixed top-0 left-0 right-0 z-40 border-b border-dark-elevated">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Logo Artesanal -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-dark-card border border-pastel-sand/30 flex items-center justify-center group-hover:border-pastel-sand transition-colors">
+                    <!-- Icono SVG minimalista de paralela -->
+                    <svg class="w-6 h-6 text-pastel-sand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 18V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10" />
+                        <path d="M2 18h4" />
+                        <path d="M18 18h4" />
+                        <line x1="4" y1="10" x2="20" y2="10" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-xl tracking-wider text-pastel-cream block leading-none">KALIWOOD</span>
+                    <span class="text-[10px] uppercase tracking-[0.22em] text-pastel-sage font-medium">Taller Artesanal</span>
+                </div>
+            </a>
+
+            <!-- Links de Navegación (Desktop) -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-pastel-muted">
+                <a href="#catalogo" class="hover:text-pastel-sand transition-colors">Catálogo</a>
+                <a href="#beneficios" class="hover:text-pastel-sand transition-colors">¿Por qué madera?</a>
+                <a href="#taller" class="hover:text-pastel-sand transition-colors">Nuestro Proceso</a>
+                <button onclick="openCustomModal()" class="text-pastel-sage hover:text-pastel-cream transition-colors flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-pastel-sage animate-pulse"></span>
+                    Pedidos a Medida
+                </button>
+            </nav>
+
+            <!-- Botón de Carrito & Acción -->
+            <div class="flex items-center gap-3">
+                <button onclick="openCustomModal()" class="md:hidden p-2.5 rounded-xl bg-dark-card border border-dark-elevated text-pastel-sage text-xs font-medium">
+                    A medida
+                </button>
+
+                <button onclick="toggleCart()" aria-label="Abrir carrito" class="relative p-3 rounded-2xl bg-dark-card hover:bg-dark-elevated border border-dark-elevated hover:border-pastel-sand/40 transition-all flex items-center gap-2.5 group">
+                    <svg class="w-5 h-5 text-pastel-sand group-hover:scale-105 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span class="hidden sm:inline text-sm font-medium text-pastel-cream">Carrito</span>
+                    <span id="cart-badge" class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-pastel-terracotta text-dark-base font-bold text-xs flex items-center justify-center transition-transform">
+                        0
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. SECCIÓN HERO (PORTADA)
+         ===================================================================== -->
+    <section class="pt-32 pb-20 lg:pt-40 lg:pb-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <!-- Resplandores pastel suaves de fondo -->
+        <div class="absolute top-20 left-1/4 w-96 h-96 bg-pastel-sand/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 right-1/4 w-80 h-80 bg-pastel-sage/5 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Columna de Texto -->
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-card border border-pastel-sand/25 text-pastel-sand text-xs font-medium tracking-wide">
+                    <span>✦</span> Fabricación 100% artesanal en madera maciza seleccionada
+                </div>
+
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-pastel-cream leading-[1.12]">
+                    Domina tu cuerpo sobre <span class="text-pastel-sand">madera noble</span> y estable.
+                </h1>
+
+                <p class="text-base sm:text-lg text-pastel-muted max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                    Diseñamos y construimos paralelas altas, mini paralelas para handstand y barras de suelo con ensamblajes reforzados. Agarre natural sin sudor, ergonomía superior para tus muñecas y durabilidad de por vida.
+                </p>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                    <a href="#catalogo" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-pastel-sand hover:bg-pastel-sandHover text-dark-base font-bold text-sm tracking-wide transition-all shadow-lg shadow-pastel-sand/10 text-center">
+                        Explorar Equipamiento
+                    </a>
+                    <button onclick="openCustomModal()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-dark-card hover:bg-dark-elevated border border-dark-elevated text-pastel-cream font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 text-pastel-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                        Cotizar Medidas Especiales
+                    </button>
+                </div>
+
+                <!-- Métricas rápidas -->
+                <div class="pt-6 grid grid-cols-3 gap-4 border-t border-dark-elevated/80 max-w-lg mx-auto lg:mx-0">
+                    <div>
+                        <p class="font-display font-bold text-xl sm:text-2xl text-pastel-cream">+250 kg</p>
+                        <p class="text-xs text-pastel-muted">Carga soportada</p>
+                    </div>
+                    <div>
+                        <p class="font-display font-bold text-xl sm:text-2xl text-pastel-sage">45 mm</p>
+                        <p class="text-xs text-pastel-muted">Diámetro ergonómico</p>
+                    </div>
+                    <div>
+                        <p class="font-display font-bold text-xl sm:text-2xl text-pastel-terracotta">A mano</p>
+                        <p class="text-xs text-pastel-muted">Lijado y acabado</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Visual: Ilustración Arquitectónica del Set del Taller -->
+            <div class="lg:col-span-5">
+                <div class="relative bg-dark-card border border-dark-elevated rounded-3xl p-6 sm:p-8 shadow-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-mono uppercase tracking-wider text-pastel-sage bg-pastel-sage/10 px-3 py-1 rounded-lg">Plano de Taller • Serie 01</span>
+                        <span class="text-xs text-pastel-muted">Pino / Haya Maciza</span>
+                    </div>
+
+                    <!-- Ilustración SVG inspirada directamente en la foto del taller -->
+                    <div class="aspect-[4/3] w-full rounded-2xl bg-dark-base/70 border border-dark-elevated flex items-center justify-center p-4 relative overflow-hidden">
+                        <svg viewBox="0 0 400 280" class="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Grid técnico sutil -->
+                            <path d="M0 70H400M0 140H400M0 210H400M100 0V280M200 0V280M300 0V280" stroke="#262A30" stroke-width="1" stroke-dasharray="4 4"/>
+                            
+                            <!-- Sombra suelo -->
+                            <ellipse cx="200" cy="242" rx="165" ry="12" fill="#0B0C0E" opacity="0.7"/>
+
+                            <!-- BARRA ALTA ARTESANAL (Estructura trapezoidal como la foto) -->
+                            <!-- Travesaño inferior estabilizador -->
+                            <rect x="65" y="216" width="270" height="12" rx="3" fill="#B59377"/>
+                            <!-- Patas base planas -->
+                            <rect x="42" y="226" width="54" height="10" rx="3" fill="#D4B499"/>
+                            <rect x="304" y="226" width="54" height="10" rx="3" fill="#D4B499"/>
+                            <!-- Soportes laterales trapezoidales inclinados -->
+                            <path d="M58 226L74 62H92L82 226H58Z" fill="#C7A487" stroke="#141619" stroke-width="1.5"/>
+                            <path d="M318 226L308 62H326L342 226H318Z" fill="#C7A487" stroke="#141619" stroke-width="1.5"/>
+                            <!-- Refuerzos triangulares inferiores -->
+                            <path d="M82 216L102 216L84 185Z" fill="#8FA89B" opacity="0.85"/>
+                            <path d="M318 216L298 216L316 185Z" fill="#8FA89B" opacity="0.85"/>
+                            <!-- Barra superior cilíndrica -->
+                            <rect x="52" y="54" width="296" height="16" rx="8" fill="#E3C7AE" stroke="#141619" stroke-width="1.5"/>
+                            <!-- Detalle de unión circular -->
+                            <circle cx="82" cy="62" r="4" fill="#1E2126"/>
+                            <circle cx="318" cy="62" r="4" fill="#1E2126"/>
+
+                            <!-- MINI PARALELAS EN PRIMER PLANO (Como en el centro de la foto) -->
+                            <!-- Mini paralela izquierda -->
+                            <g transform="translate(115, 165)">
+                                <rect x="0" y="34" width="14" height="6" rx="2" fill="#C98A7B"/>
+                                <rect x="56" y="34" width="14" height="6" rx="2" fill="#C98A7B"/>
+                                <rect x="3" y="10" width="8" height="25" rx="2" fill="#B59377"/>
+                                <rect x="59" y="10" width="8" height="25" rx="2" fill="#B59377"/>
+                                <rect x="0" y="4" width="70" height="10" rx="5" fill="#E3C7AE"/>
+                            </g>
+                            <!-- Mini paralela derecha -->
+                            <g transform="translate(215, 165)">
+                                <rect x="0" y="34" width="14" height="6" rx="2" fill="#C98A7B"/>
+                                <rect x="56" y="34" width="14" height="6" rx="2" fill="#C98A7B"/>
+                                <rect x="3" y="10" width="8" height="25" rx="2" fill="#B59377"/>
+                                <rect x="59" y="10" width="8" height="25" rx="2" fill="#B59377"/>
+                                <rect x="0" y="4" width="70" height="10" rx="5" fill="#E3C7AE"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between text-xs text-pastel-muted">
+                        <span>✓ Ensamblaje encastrado y encolado</span>
+                        <span class="text-pastel-sand font-semibold">Garantía de taller</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. CATÁLOGO DE PRODUCTOS (BASADO EN LA IMAGEN)
+         ===================================================================== -->
+    <section id="catalogo" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-dark-elevated/60">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Encabezado de Sección + Filtros -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-pastel-terracotta font-semibold text-xs uppercase tracking-widest">Catálogo Artesanal</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-pastel-cream mt-1">Nuestras Piezas de Madera</h2>
+                    <p class="text-pastel-muted text-sm sm:text-base mt-2 max-w-xl">
+                        Selecciona el acabado de madera que prefieras. Cada pieza se lija suavemente para proteger tus manos sin perder fricción.
+                    </p>
+                </div>
+
+                <!-- Filtros por categoría -->
+                <div class="flex flex-wrap gap-2" id="category-filters">
+                    <button onclick="filterProducts('all')" data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-pastel-sand text-dark-base transition-all">
+                        Todos (4)
+                    </button>
+                    <button onclick="filterProducts('altas')" data-filter="altas" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-dark-card text-pastel-muted hover:text-pastel-cream border border-dark-elevated transition-all">
+                        Estructuras Altas
+                    </button>
+                    <button onclick="filterProducts('bajas')" data-filter="bajas" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-dark-card text-pastel-muted hover:text-pastel-cream border border-dark-elevated transition-all">
+                        Paralelas de Suelo
+                    </button>
+                    <button onclick="filterProducts('kits')" data-filter="kits" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-dark-card text-pastel-muted hover:text-pastel-cream border border-dark-elevated transition-all">
+                        Kits Ahorro
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de Tarjetas de Producto (Renderizado dinámico desde JS) -->
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                <!-- Las tarjetas se inyectan aquí mediante JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SECCIÓN DE BENEFICIOS DE LA MADERA ARTESANAL
+         ===================================================================== -->
+    <section id="beneficios" class="py-20 px-4 sm:px-6 lg:px-8 bg-dark-card/40 border-t border-dark-elevated/60">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-pastel-sage font-semibold text-xs uppercase tracking-widest">Ingeniería Natural</span>
+                <h2 class="font-display text-3xl font-bold text-pastel-cream mt-2">¿Por qué entrenar en madera y no en metal?</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Beneficio 1 -->
+                <div class="bg-dark-card border border-dark-elevated rounded-3xl p-7 hover:border-pastel-sand/40 transition-colors">
+                    <div class="w-12 h-12 rounded-2xl bg-pastel-sand/15 text-pastel-sand flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-pastel-cream mb-2">Agarre Natural Superior</h3>
+                    <p class="text-sm text-pastel-muted leading-relaxed">
+                        A diferencia del acero pintado que resbala con el sudor, la veta porosa de la madera absorbe la humedad y te brinda máxima seguridad en cada handstand o plancha.
+                    </p>
+                </div>
+
+                <!-- Beneficio 2 -->
+                <div class="bg-dark-card border border-dark-elevated rounded-3xl p-7 hover:border-pastel-sage/40 transition-colors">
+                    <div class="w-12 h-12 rounded-2xl bg-pastel-sage/15 text-pastel-sage flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-pastel-cream mb-2">Cuidado Articular y Muñecas</h3>
+                    <p class="text-sm text-pastel-muted leading-relaxed">
+                        La madera tiene una micro-flexibilidad orgánica que absorbe el impacto articular, manteniendo tus muñecas en posición neutra y libre de dolores crónicos.
+                    </p>
+                </div>
+
+                <!-- Beneficio 3 -->
+                <div class="bg-dark-card border border-dark-elevated rounded-3xl p-7 hover:border-pastel-terracotta/40 transition-colors">
+                    <div class="w-12 h-12 rounded-2xl bg-pastel-terracotta/15 text-pastel-terracotta flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-pastel-cream mb-2">Estabilidad & Estética Hogar</h3>
+                    <p class="text-sm text-pastel-muted leading-relaxed">
+                        Bases trapezoidales anchas con gomas antideslizantes ocultas. Además, luce como una pieza de mobiliario de diseño dentro de tu sala o habitación.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         5. SECCIÓN NUESTRO TALLER / BANNER A MEDIDA
+         ===================================================================== -->
+    <section id="taller" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-dark-elevated/60">
+        <div class="max-w-5xl mx-auto bg-gradient-to-br from-dark-card to-dark-elevated/60 border border-pastel-sand/20 rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="space-y-3 text-center md:text-left">
+                <span class="inline-block px-3 py-1 rounded-full bg-pastel-terracotta/15 text-pastel-terracotta text-xs font-semibold">
+                    Hecho por atletas y carpinteros
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-pastel-cream">
+                    ¿Necesitas una altura o largo específico?
+                </h2>
+                <p class="text-sm sm:text-base text-pastel-muted max-w-xl">
+                    Fabricamos bajo pedido. Si deseas barras más altas para dominadas, bases desmontables para transportar o un diámetro especial de agarre, lo construimos para ti.
+                </p>
+            </div>
+            <button onclick="openCustomModal()" class="shrink-0 px-6 py-4 rounded-2xl bg-pastel-sage hover:opacity-90 text-dark-base font-bold text-sm transition-all shadow-lg">
+                Personalizar mi Pedido
+            </button>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         FOOTER
+         ===================================================================== -->
+    <footer class="border-t border-dark-elevated py-12 px-4 sm:px-6 lg:px-8 text-sm text-pastel-muted">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-pastel-cream tracking-wider">KALIWOOD</span>
+                <span>•</span>
+                <span>Equipamiento Artesanal de Calistenia</span>
+            </div>
+            <p class="text-xs">© 2025 Taller KALIWOOD. Madera sostenible trabajada a mano.</p>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         6. DRAWER LATERAL DEL CARRITO DE COMPRAS
+         ===================================================================== -->
+    <!-- Backdrop oscuro -->
+    <div id="cart-backdrop" onclick="toggleCart()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Panel deslizante -->
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-dark-card border-l border-dark-elevated z-50 transform translate-x-full drawer-transition flex flex-col shadow-2xl">
+        
+        <!-- Cabecera del carrito -->
+        <div class="p-6 border-b border-dark-elevated flex items-center justify-between">
+            <div>
+                <h3 class="font-display font-bold text-lg text-pastel-cream">Tu Pedido Artesanal</h3>
+                <p class="text-xs text-pastel-muted">Envíos seguros a todo el país</p>
+            </div>
+            <button onclick="toggleCart()" class="p-2 rounded-xl bg-dark-base hover:bg-dark-elevated text-pastel-muted hover:text-pastel-cream transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Lista de items en el carrito -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Renderizado dinámico -->
+        </div>
+
+        <!-- Resumen y Checkout -->
+        <div class="p-6 border-t border-dark-elevated bg-dark-base/60 space-y-4">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-pastel-muted">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="flex justify-between text-pastel-sage text-xs">
+                    <span>Protección antideslizante</span>
+                    <span>Incluida gratis</span>
+                </div>
+                <div class="flex justify-between font-display font-bold text-lg text-pastel-cream pt-2 border-t border-dark-elevated">
+                    <span>Total estimado</span>
+                    <span id="cart-total" class="text-pastel-sand">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Formulario rápido del cliente -->
+            <div class="space-y-2.5 pt-1">
+                <input type="text" id="customer-name" placeholder="Tu nombre completo" class="w-full px-4 py-2.5 rounded-xl bg-dark-card border border-dark-elevated text-sm text-pastel-cream placeholder-pastel-muted/60 focus:outline-none focus:border-pastel-sand">
+                <input type="text" id="customer-city" placeholder="Ciudad / Dirección de entrega" class="w-full px-4 py-2.5 rounded-xl bg-dark-card border border-dark-elevated text-sm text-pastel-cream placeholder-pastel-muted/60 focus:outline-none focus:border-pastel-sand">
+            </div>
+
+            <button onclick="checkoutOrder()" id="checkout-btn" class="w-full py-3.5 px-6 rounded-2xl bg-pastel-sand hover:bg-pastel-sandHover disabled:opacity-40 disabled:cursor-not-allowed text-dark-base font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg">
+                <span>Confirmar Pedido por WhatsApp</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         7. MODAL DE PEDIDOS PERSONALIZADOS / A MEDIDA
+         ===================================================================== -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+        <div class="bg-dark-card border border-dark-elevated rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-fade-in">
+            <button onclick="closeCustomModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-dark-base text-pastel-muted hover:text-pastel-cream">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <span class="text-xs font-semibold uppercase tracking-widest text-pastel-sage">Taller a Medida</span>
+            <h3 class="font-display text-2xl font-bold text-pastel-cream mt-1">Diseña tu Paralela Ideal</h3>
+            <p class="text-xs text-pastel-muted mt-1 mb-6">Cuéntanos qué medidas necesitas y te enviamos la cotización directa.</p>
+
+            <form onsubmit="submitCustomOrder(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-pastel-cream mb-1.5">Tipo de estructura</label>
+                    <select id="custom-type" class="w-full px-4 py-3 rounded-xl bg-dark-base border border-dark-elevated text-sm text-pastel-cream focus:outline-none focus:border-pastel-sand">
+                        <option value="Barra Alta Reforzada">Barra Alta de Calistenia (Fondos / Remos)</option>
+                        <option value="Par de Paralelas Medianas">Par de Paralelas Medianas (70-90 cm altura)</option>
+                        <option value="Mini Paralelas Handstand">Mini Paralelas Bajas (Handstand / Flexiones)</option>
+                        <option value="Barra Larga de Equilibrio">Barra Larga de Suelo a medida</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-pastel-cream mb-1.5">Largo deseado (cm)</label>
+                        <input type="number" id="custom-length" value="120" min="30" max="250" required class="w-full px-4 py-2.5 rounded-xl bg-dark-base border border-dark-elevated text-sm text-pastel-cream focus:outline-none focus:border-pastel-sand">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-pastel-cream mb-1.5">Altura deseada (cm)</label>
+                        <input type="number" id="custom-height" value="85" min="10" max="150" required class="w-full px-4 py-2.5 rounded-xl bg-dark-base border border-dark-elevated text-sm text-pastel-cream focus:outline-none focus:border-pastel-sand">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-pastel-cream mb-1.5">Notas adicionales (ej. desmontable, grabado láser)</label>
+                    <textarea id="custom-notes" rows="2" placeholder="Ej: Me gustaría que se pueda desarmar con tornillos mariposa..." class="w-full px-4 py-2.5 rounded-xl bg-dark-base border border-dark-elevated text-sm text-pastel-cream focus:outline-none focus:border-pastel-sand"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-pastel-sage hover:opacity-90 text-dark-base font-bold text-sm transition-all">
+                    Agregar Cotización al Carrito
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         TOAST DE NOTIFICACIÓN FLOTANTE (Sin alert())
+         ===================================================================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div class="bg-dark-elevated border border-pastel-sand/40 text-pastel-cream px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-pastel-sage"></span>
+            <span id="toast-message">Producto agregado al carrito</span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: LÓGICA DE PRODUCTOS, ACABADOS Y CARRITO INTERACTIVO
+         ===================================================================== -->
+    <script>
+        // 1. BASE DE DATOS DE PRODUCTOS (Inspirados exactamente en la foto del usuario)
+        const products = [
+            {
+                id: 'barra-alta-pro',
+                name: 'Barra Alta Trapezoidal Artesanal',
+                category: 'altas',
+                badge: 'Más Vendida',
+                badgeColor: 'bg-pastel-sand/20 text-pastel-sand',
+                price: 115.00,
+                dimensions: '120 cm largo × 85 cm alto × Ø 45 mm',
+                description: 'Estructura robusta con soportes laterales inclinados y refuerzos inferiores anti-balanceo. Ideal para fondos, remos invertidos, L-sit y dominadas australianas.',
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-44" fill="none">
+                        <ellipse cx="160" cy="176" rx="125" ry="8" fill="#0E1012" opacity="0.6"/>
+                        <!-- Base horizontal -->
+                        <rect x="52" y="156" width="216" height="10" rx="2" fill="#B59377"/>
+                        <!-- Patas inferiores -->
+                        <rect x="36" y="164" width="42" height="8" rx="2" fill="#D4B499"/>
+                        <rect x="242" y="164" width="42" height="8" rx="2" fill="#D4B499"/>
+                        <!-- Postes trapezoidales -->
+                        <path d="M48 164L62 38H78L68 164H48Z" fill="#C7A487"/>
+                        <path d="M252 164L242 38H258L272 164H252Z" fill="#C7A487"/>
+                        <!-- Escuadras refuerzo -->
+                        <path d="M68 156L86 156L70 132Z" fill="#8FA89B"/>
+                        <path d="M252 156L234 156L250 132Z" fill="#8FA89B"/>
+                        <!-- Barra superior -->
+                        <rect x="44" y="32" width="232" height="14" rx="7" fill="#E3C7AE"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'mini-paralelas-par',
+                name: 'Set de Mini Paralelas Handstand (Par)',
+                category: 'bajas',
+                badge: 'Esencial',
+                badgeColor: 'bg-pastel-sage/20 text-pastel-sage',
+                price: 48.00,
+                dimensions: '50 cm largo × 14 cm alto × Ø 42 mm',
+                description: 'Par de paralelas bajas compactas y ligeras. Protegen tus muñecas en pino (handstand), flexiones profundas, planchas y transiciones en suelo.',
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-44" fill="none">
+                        <ellipse cx="105" cy="152" rx="60" ry="7" fill="#0E1012" opacity="0.6"/>
+                        <ellipse cx="215" cy="152" rx="60" ry="7" fill="#0E1012" opacity="0.6"/>
+                        <!-- Paralela 1 -->
+                        <g transform="translate(50, 88)">
+                            <rect x="6" y="52" width="22" height="8" rx="2" fill="#C98A7B"/>
+                            <rect x="82" y="52" width="22" height="8" rx="2" fill="#C98A7B"/>
+                            <rect x="11" y="14" width="12" height="40" rx="2" fill="#B59377"/>
+                            <rect x="87" y="14" width="12" height="40" rx="2" fill="#B59377"/>
+                            <rect x="4" y="6" width="102" height="14" rx="7" fill="#E3C7AE"/>
+                        </g>
+                        <!-- Paralela 2 -->
+                        <g transform="translate(160, 88)">
+                            <rect x="6" y="52" width="22" height="8" rx="2" fill="#C98A7B"/>
+                            <rect x="82" y="52" width="22" height="8" rx="2" fill="#C98A7B"/>
+                            <rect x="11" y="14" width="12" height="40" rx="2" fill="#B59377"/>
+                            <rect x="87" y="14" width="12" height="40" rx="2" fill="#B59377"/>
+                            <rect x="4" y="6" width="102" height="14" rx="7" fill="#E3C7AE"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                id: 'barra-larga-suelo',
+                name: 'Barra Paralela Larga de Equilibrio',
+                category: 'bajas',
+                badge: 'Nuevo Diseño',
+                badgeColor: 'bg-pastel-terracotta/20 text-pastel-terracotta',
+                price: 59.00,
+                dimensions: '105 cm largo × 15 cm alto × Ø 45 mm',
+                description: 'Barra extendida de perfil bajo ideal para caminar en handstand, trabajo de escápula, L-sit dinámico y ejercicios de equilibrio con máxima estabilidad.',
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-44" fill="none">
+                        <ellipse cx="160" cy="154" rx="130" ry="7" fill="#0E1012" opacity="0.6"/>
+                        <g transform="translate(35, 92)">
+                            <!-- Soportes anchos -->
+                            <path d="M12 54L22 14H36L46 54H12Z" fill="#B59377"/>
+                            <path d="M204 54L214 14H228L238 54H204Z" fill="#B59377"/>
+                            <!-- Bases -->
+                            <rect x="6" y="52" width="46" height="8" rx="2" fill="#8FA89B"/>
+                            <rect x="198" y="52" width="46" height="8" rx="2" fill="#8FA89B"/>
+                            <!-- Barra larga -->
+                            <rect x="8" y="6" width="234" height="14" rx="7" fill="#E3C7AE"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                id: 'kit-completo-taller',
+                name: 'Pack Completo Home-Gym KALIWOOD',
+                category: 'kits',
+                badge: 'Ahorra 15%',
+                badgeColor: 'bg-pastel-sage/25 text-pastel-sage',
+                price: 185.00,
+                dimensions: 'Barra Alta + Par Mini Paralelas + Barra Larga',
+                description: 'El ecosistema completo de nuestro taller. Incluye la barra alta trapezoidal, el par de mini paralelas de suelo y la barra larga de equilibrio.',
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-44" fill="none">
+                        <ellipse cx="160" cy="176" rx="135" ry="9" fill="#0E1012" opacity="0.65"/>
+                        <!-- Barra alta fondo -->
+                        <rect x="52" y="156" width="216" height="9" rx="2" fill="#9E7E63"/>
+                        <path d="M48 164L62 34H78L68 164H48Z" fill="#B59377"/>
+                        <path d="M252 164L242 34H258L272 164H252Z" fill="#B59377"/>
+                        <rect x="44" y="28" width="232" height="13" rx="6.5" fill="#D4B499"/>
+                        <!-- Barra larga media -->
+                        <rect x="75" y="106" width="170" height="10" rx="5" fill="#C98A7B"/>
+                        <rect x="85" y="114" width="10" height="24" rx="2" fill="#9E7E63"/>
+                        <rect x="225" y="114" width="10" height="24" rx="2" fill="#9E7E63"/>
+                        <!-- Mini paralelas frente -->
+                        <rect x="85" y="144" width="60" height="10" rx="5" fill="#E3C7AE"/>
+                        <rect x="92" y="152" width="8" height="18" rx="2" fill="#B59377"/>
+                        <rect x="130" y="152" width="8" height="18" rx="2" fill="#B59377"/>
+
+                        <rect x="175" y="144" width="60" height="10" rx="5" fill="#E3C7AE"/>
+                        <rect x="182" y="152" width="8" height="18" rx="2" fill="#B59377"/>
+                        <rect x="220" y="152" width="8" height="18" rx="2" fill="#B59377"/>
+                    </svg>
+                `
+            }
+        ];
+
+        // Acabados disponibles con colores visuales
+        const finishes = [
+            { name: 'Natural Lijado', color: '#E3C7AE', extra: 0 },
+            { name: 'Aceite Cera Mate', color: '#C7A487', extra: 5 },
+            { name: 'Nogal Tostado', color: '#7D5A44', extra: 10 }
+        ];
+
+        // Estado del carrito y selecciones de acabado por producto
+        let cart = [];
+        let selectedFinishes = {};
+        products.forEach(p => selectedFinishes[p.id] = 0);
+
+        // 2. RENDERIZAR CATÁLOGO DE PRODUCTOS
+        function renderProducts(filter = 'all') {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            const filtered = filter === 'all' 
+                ? products 
+                : products.filter(p => p.category === filter);
+
+            filtered.forEach(product => {
+                const activeFinishIdx = selectedFinishes[product.id];
+                const currentFinish = finishes[activeFinishIdx];
+                const finalPrice = product.price + currentFinish.extra;
+
+                const card = document.createElement('article');
+                card.className = 'bg-dark-card border border-dark-elevated hover:border-pastel-sand/35 rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 group shadow-lg';
+                
+                card.innerHTML = `
+                    <div>
+                        <!-- Cabecera tarjeta -->
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${product.badgeColor}">
+                                ${product.badge}
+                            </span>
+                            <span class="text-xs font-mono text-pastel-muted">${product.dimensions}</span>
+                        </div>
+
+                        <!-- Contenedor Ilustración SVG -->
+                        <div class="rounded-2xl bg-dark-base/80 border border-dark-elevated p-4 mb-5 flex items-center justify-center group-hover:bg-dark-base transition-colors">
+                            ${product.svg}
+                        </div>
+
+                        <!-- Título y Descripción -->
+                        <h3 class="font-display font-bold text-xl text-pastel-cream group-hover:text-pastel-sand transition-colors">
+                            ${product.name}
+                        </h3>
+                        <p class="text-sm text-pastel-muted mt-2 leading-relaxed">
+                            ${product.description}
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-5 border-t border-dark-elevated/80 space-y-4">
+                        <!-- Selector de acabado de madera -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-2">
+                                <span class="text-pastel-muted">Acabado: <strong class="text-pastel-cream">${currentFinish.name}</strong></span>
+                                <span class="text-pastel-sage">${currentFinish.extra > 0 ? `+$${currentFinish.extra}.00` : 'Incluido'}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                ${finishes.map((fin, idx) => `
+                                    <button 
+                                        onclick="selectFinish('${product.id}', ${idx})"
+                                        class="flex-1 py-2 px-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-all ${activeFinishIdx === idx ? 'border-pastel-sand bg-dark-elevated text-pastel-cream' : 'border-dark-elevated bg-dark-base/50 text-pastel-muted hover:text-pastel-cream'}"
+                                    >
+                                        <span class="w-3 h-3 rounded-full border border-white/20 shrink-0" style="background-color: ${fin.color}"></span>
+                                        <span class="truncate">${fin.name.split(' ')[0]}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Precio y Botón Agregar -->
+                        <div class="flex items-center justify-between gap-4 pt-1">
+                            <div>
+                                <span class="text-xs text-pastel-muted block">Precio taller</span>
+                                <span class="font-display font-extrabold text-2xl text-pastel-cream">$${finalPrice.toFixed(2)}</span>
+                            </div>
+
+                            <button 
+                                onclick="addToCart('${product.id}')"
+                                class="px-5 py-3.5 rounded-2xl bg-pastel-sand hover:bg-pastel-sandHover active:scale-95 text-dark-base font-bold text-sm transition-all flex items-center gap-2 shadow-md"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Agregar</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Cambiar acabado seleccionado en una tarjeta
+        function selectFinish(productId, finishIndex) {
+            selectedFinishes[productId] = finishIndex;
+            const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+            renderProducts(activeFilter);
+        }
+
+        // Filtrar categorías
+        function filterProducts(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('active', 'bg-pastel-sand', 'text-dark-base');
+                    btn.classList.remove('bg-dark-card', 'text-pastel-muted');
+                } else {
+                    btn.classList.remove('active', 'bg-pastel-sand', 'text-dark-base');
+                    btn.classList.add('bg-dark-card', 'text-pastel-muted');
+                }
+            });
+            renderProducts(category);
+        }
+
+        // 3. LÓGICA DEL CARRITO DE COMPRAS
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const finish = finishes[selectedFinishes[productId]];
+            const unitPrice = product.price + finish.extra;
+            const itemKey = `${productId}-${finish.name}`;
+
+            const existingItem = cart.find(item => item.key === itemKey);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({
+                    key: itemKey,
+                    name: product.name,
+                    finish: finish.name,
+                    price: unitPrice,
+                    qty: 1
+                });
+            }
+
+            updateCartUI();
+            showToast(`"${product.name}" añadido al pedido`);
+        }
+
+        function updateQuantity(key, delta) {
+            const index = cart.findIndex(item => item.key === key);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const container = document.getElementById('cart-items-container');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            badge.textContent = totalItems;
+            subtotalEl.textContent = `$${totalAmount.toFixed(2)}`;
+            totalEl.textContent = `$${totalAmount.toFixed(2)}`;
+            checkoutBtn.disabled = cart.length === 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-dark-base border border-dark-elevated flex items-center justify-center text-pastel-muted mb-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                        </div>
+                        <p class="font-display font-semibold text-pastel-cream">Tu carrito está vacío</p>
+                        <p class="text-xs text-pastel-muted mt-1 max-w-xs">Explora nuestras barras paralelas artesanales y arma tu equipo de entrenamiento.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="bg-dark-base border border-dark-elevated rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <h4 class="font-display font-bold text-sm text-pastel-cream truncate">${item.name}</h4>
+                        <p class="text-xs text-pastel-sage mt-0.5">Acabado: ${item.finish}</p>
+                        <p class="text-sm font-bold text-pastel-sand mt-1.5">$${(item.price * item.qty).toFixed(2)}</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-dark-card border border-dark-elevated rounded-xl p-1">
+                        <button onclick="updateQuantity('${item.key}', -1)" class="w-7 h-7 rounded-lg hover:bg-dark-elevated text-pastel-cream flex items-center justify-center font-bold transition-colors">-</button>
+                        <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                        <button onclick="updateQuantity('${item.key}', 1)" class="w-7 h-7 rounded-lg hover:bg-dark-elevated text-pastel-cream flex items-center justify-center font-bold transition-colors">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Abrir/Cerrar Drawer del carrito
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            const isClosed = drawer.classList.contains('translate-x-full');
+
+            if (isClosed) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
+                drawer.classList.remove('translate-x-full');
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        // Simular envío de pedido por WhatsApp
+        function checkoutOrder() {
+            if (cart.length === 0) return;
+
+            const name = document.getElementById('customer-name').value.trim() || 'Cliente Web';
+            const city = document.getElementById('customer-city').value.trim() || 'Por definir';
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            let message = `¡Hola KALIWOOD! Quiero realizar el siguiente pedido artesanal:%0A%0A`;
+            cart.forEach(item => {
+                message += `• ${item.qty}x ${item.name} (${item.finish}) - $${(item.price * item.qty).toFixed(2)}%0A`;
+            });
+            message += `%0A*Total estimado:* $${total.toFixed(2)}%0A`;
+            message += `*Nombre:* ${name}%0A`;
+            message += `*Entrega:* ${city}`;
+
+            showToast('¡Redirigiendo a WhatsApp con tu resumen de pedido!');
+            
+            // Abre enlace de WhatsApp (puedes cambiar el número por el de tu amigo)
+            setTimeout(() => {
+                window.open(`https://wa.me/1234567890?text=${message}`, '_blank');
+            }, 900);
+        }
+
+        // 4. MODAL DE PEDIDOS A MEDIDA
+        function openCustomModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitCustomOrder(e) {
+            e.preventDefault();
+            const type = document.getElementById('custom-type').value;
+            const length = document.getElementById('custom-length').value;
+            const height = document.getElementById('custom-height').value;
+            const notes = document.getElementById('custom-notes').value.trim();
+
+            const customName = `${type} (${length}x${height}cm)`;
+            cart.push({
+                key: `custom-${Date.now()}`,
+                name: customName,
+                finish: notes ? `A medida: ${notes}` : 'Fabricación personalizada',
+                price: 95.00, // Precio base estimado de cotización
+                qty: 1
+            });
+
+            updateCartUI();
+            closeCustomModal();
+            toggleCart();
+            showToast('Pieza personalizada agregada para cotizar');
+        }
+
+        // Notificación Toast elegante
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        // Inicializar catálogo y carrito
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts('all');
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
