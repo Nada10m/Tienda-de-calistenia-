@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -80,9 +81,151 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #D4B499;
         }
+
+        /* =====================================================================
+           ANIMACIONES DEL PRELOADER / SPLASH SCREEN
+           ===================================================================== */
+        @keyframes drawStroke {
+            0% {
+                stroke-dashoffset: 600;
+                fill-opacity: 0;
+            }
+            65% {
+                stroke-dashoffset: 0;
+                fill-opacity: 0;
+            }
+            100% {
+                stroke-dashoffset: 0;
+                fill-opacity: 1;
+            }
+        }
+
+        @keyframes floatAssembleLeft {
+            0% { transform: translate(-18px, 14px); opacity: 0; }
+            100% { transform: translate(0, 0); opacity: 1; }
+        }
+
+        @keyframes floatAssembleRight {
+            0% { transform: translate(18px, -14px); opacity: 0; }
+            100% { transform: translate(0, 0); opacity: 1; }
+        }
+
+        @keyframes arcPulse {
+            0% { stroke-dashoffset: 180; opacity: 0; }
+            50% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.85; }
+        }
+
+        .svg-draw-wood {
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawStroke 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .svg-arc-anim {
+            stroke-dasharray: 180;
+            stroke-dashoffset: 180;
+            animation: arcPulse 1.4s ease-out 0.3s forwards;
+        }
+
+        .paralela-left-anim {
+            animation: floatAssembleLeft 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .paralela-right-anim {
+            animation: floatAssembleRight 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+        }
+
+        /* Transición de salida del Splash Screen */
+        .splash-exit {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
     </style>
 </head>
-<body class="wood-grain-bg antialiased selection:bg-pastel-sand selection:text-dark-base">
+<body class="wood-grain-bg antialiased selection:bg-pastel-sand selection:text-dark-base overflow-hidden">
+
+    <!-- =====================================================================
+         0. PANTALLA DE CARGA INTERACTIVA (SPLASH SCREEN / PRELOADER)
+         ===================================================================== -->
+    <div id="kaliwood-preloader" class="fixed inset-0 z-[100] bg-dark-base wood-grain-bg flex flex-col items-center justify-center p-6 transition-all duration-700 ease-out">
+        <!-- Resplandores ambientales pastel oscuro -->
+        <div class="absolute w-80 h-80 bg-pastel-sand/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute translate-x-24 translate-y-24 w-64 h-64 bg-pastel-sage/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Contenedor central tipo icono APK / Taller -->
+        <div class="relative z-10 flex flex-col items-center max-w-sm w-full text-center">
+            
+            <!-- Tarjeta del Isotipo Animado -->
+            <div id="preloader-svg-box" class="w-44 h-44 sm:w-48 sm:h-48 rounded-[2.2rem] bg-dark-card border border-dark-elevated shadow-2xl flex items-center justify-center p-5 mb-7 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-pastel-sand/5 via-transparent to-pastel-terracotta/5 pointer-events-none"></div>
+                
+                <!-- Ilustración SVG Isométrica de Par de Mini Paralelas (Basada en el logo APK) -->
+                <svg viewBox="0 0 220 200" class="w-full h-full drop-shadow-lg" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Arcos geométricos pastel (Verde Salvia & Terracota) -->
+                    <path class="svg-arc-anim" d="M72 42 C45 62, 48 102, 82 115" stroke="#8FA89B" stroke-width="5" stroke-linecap="round"/>
+                    <path class="svg-arc-anim" d="M62 128 L108 102" stroke="#8FA89B" stroke-width="5" stroke-linecap="round"/>
+                    <path class="svg-arc-anim" d="M118 135 C135 162, 175 158, 188 126" stroke="#C98A7B" stroke-width="5" stroke-linecap="round"/>
+                    <path class="svg-arc-anim" d="M124 166 L168 140" stroke="#8FA89B" stroke-width="5" stroke-linecap="round"/>
+
+                    <!-- PARALELA TRASERA (Izquierda superior) -->
+                    <g class="paralela-left-anim">
+                        <!-- Soporte trapezoidal trasero -->
+                        <path class="svg-draw-wood" d="M104 54 L120 46 L142 78 L142 90 L114 106 L104 94 Z" fill="#B59377" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- Barra cilíndrica -->
+                        <path class="svg-draw-wood" d="M44 92 L114 52 C119 50, 124 57, 119 61 L50 101 Z" fill="#E3C7AE" stroke="#141619" stroke-width="2"/>
+                        <!-- Soporte trapezoidal delantero -->
+                        <path class="svg-draw-wood" d="M32 94 L48 86 L70 118 L70 130 L42 146 L32 134 Z" fill="#D4B499" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- Veta de madera decorativa -->
+                        <path d="M42 115 Q52 110 58 122" stroke="#9E7E63" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                    </g>
+
+                    <!-- PARALELA DELANTERA (Derecha inferior) -->
+                    <g class="paralela-right-anim">
+                        <!-- Soporte trapezoidal trasero -->
+                        <path class="svg-draw-wood" d="M148 82 L164 74 L186 106 L186 118 L158 134 L148 122 Z" fill="#B59377" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- Barra cilíndrica -->
+                        <path class="svg-draw-wood" d="M88 120 L158 80 C163 78, 168 85, 163 89 L94 129 Z" fill="#E3C7AE" stroke="#141619" stroke-width="2"/>
+                        <!-- Soporte trapezoidal delantero -->
+                        <path class="svg-draw-wood" d="M76 122 L92 114 L114 146 L114 158 L86 174 L76 162 Z" fill="#D4B499" stroke="#141619" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- Veta de madera decorativa -->
+                        <path d="M86 143 Q96 138 102 150" stroke="#9E7E63" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Logotipo Tipográfico -->
+            <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-[0.2em] text-pastel-cream">
+                KALIWOOD
+            </h1>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-pastel-sage font-semibold mt-1.5 mb-8">
+                Calistenia Artesanal
+            </p>
+
+            <!-- Barra de Progreso Fluida + Porcentaje -->
+            <div class="w-full space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-medium">
+                    <span id="preloader-status" class="text-pastel-sand transition-opacity duration-200">
+                        Seleccionando madera noble...
+                    </span>
+                    <span id="preloader-percent" class="font-mono font-bold text-pastel-cream">
+                        0%
+                    </span>
+                </div>
+
+                <!-- Track de progreso -->
+                <div class="w-full h-2.5 bg-dark-card border border-dark-elevated rounded-full overflow-hidden p-0.5">
+                    <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-pastel-sage via-pastel-sand to-pastel-terracotta transition-all duration-150 ease-out"></div>
+                </div>
+            </div>
+
+            <!-- Botón discreto por si el usuario desea saltar la carga -->
+            <button onclick="finishPreloader()" class="mt-7 text-xs text-pastel-muted hover:text-pastel-cream underline underline-offset-4 transition-colors">
+                Entrar directo al taller →
+            </button>
+        </div>
+    </div>
 
     <!-- =====================================================================
          1. HEADER / NAVEGACIÓN PRINCIPAL
@@ -503,6 +646,20 @@
     </div>
 
     <!-- =====================================================================
+         BOTÓN FLOTANTE PARA REPETIR LA ANIMACIÓN DE CARGA
+         ===================================================================== -->
+    <button 
+        onclick="replayPreloader()" 
+        title="Volver a ver pantalla de carga"
+        class="fixed bottom-5 left-5 z-40 px-4 py-2.5 rounded-2xl bg-dark-card/90 hover:bg-dark-elevated backdrop-blur-md border border-pastel-sand/30 hover:border-pastel-sand text-pastel-cream text-xs font-semibold shadow-xl flex items-center gap-2 transition-all hover:scale-105 active:scale-95 group"
+    >
+        <svg class="w-4 h-4 text-pastel-sand group-hover:-rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Repetir animación de carga</span>
+    </button>
+
+    <!-- =====================================================================
          JAVASCRIPT: LÓGICA DE PRODUCTOS, ACABADOS Y CARRITO INTERACTIVO
          ===================================================================== -->
     <script>
@@ -916,11 +1073,87 @@
             }, 2800);
         }
 
-        // Inicializar aplicación
+        // =====================================================================
+        // 5. LÓGICA DE LA PANTALLA DE CARGA (SPLASH SCREEN / PRELOADER)
+        // =====================================================================
+        let preloaderInterval = null;
+
+        const loadingStages = [
+            { threshold: 0,  text: 'Seleccionando madera noble...' },
+            { threshold: 25, text: 'Lijando y suavizando vetas...' },
+            { threshold: 52, text: 'Ensamblando soportes trapezoidales...' },
+            { threshold: 78, text: 'Aplicando cera natural protectora...' },
+            { threshold: 94, text: '¡Taller KALIWOOD listo!' }
+        ];
+
+        function startPreloader() {
+            const preloader = document.getElementById('kaliwood-preloader');
+            const bar = document.getElementById('preloader-bar');
+            const percentEl = document.getElementById('preloader-percent');
+            const statusEl = document.getElementById('preloader-status');
+
+            // Asegurar estado inicial visible y bloquear scroll trasero
+            document.body.classList.add('overflow-hidden');
+            preloader.classList.remove('hidden', 'splash-exit');
+            
+            let progress = 0;
+            bar.style.width = '0%';
+            percentEl.textContent = '0%';
+            statusEl.textContent = loadingStages[0].text;
+
+            clearInterval(preloaderInterval);
+            preloaderInterval = setInterval(() => {
+                // Incremento orgánico variable para simular carga real artesanal
+                const step = progress < 70 ? Math.floor(Math.random() * 4) + 2 : Math.floor(Math.random() * 3) + 1;
+                progress = Math.min(progress + step, 100);
+
+                bar.style.width = `${progress}%`;
+                percentEl.textContent = `${progress}%`;
+
+                // Actualizar mensaje según el porcentaje
+                for (let i = loadingStages.length - 1; i >= 0; i--) {
+                    if (progress >= loadingStages[i].threshold) {
+                        if (statusEl.textContent !== loadingStages[i].text) {
+                            statusEl.textContent = loadingStages[i].text;
+                        }
+                        break;
+                    }
+                }
+
+                if (progress >= 100) {
+                    clearInterval(preloaderInterval);
+                    setTimeout(finishPreloader, 450);
+                }
+            }, 45);
+        }
+
+        function finishPreloader() {
+            clearInterval(preloaderInterval);
+            const preloader = document.getElementById('kaliwood-preloader');
+            preloader.classList.add('splash-exit');
+            document.body.classList.remove('overflow-hidden');
+
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+            }, 700);
+        }
+
+        function replayPreloader() {
+            // Reiniciar animaciones SVG clonando el contenedor del icono
+            const svgBox = document.getElementById('preloader-svg-box');
+            const clone = svgBox.cloneNode(true);
+            svgBox.parentNode.replaceChild(clone, svgBox);
+
+            startPreloader();
+        }
+
+        // Inicializar aplicación y pantalla de carga
         document.addEventListener('DOMContentLoaded', () => {
             renderProducts('all');
             updateCartUI();
+            startPreloader();
         });
     </script>
 </body>
 </html>
+```
