@@ -49,6 +49,34 @@ jobs:
           npx cap init KALIWOOD com.kaliwood.app --web-dir www
           npx cap add android
 
+      - name: Poner el logo
+        run: |
+          LOGO="$GITHUB_WORKSPACE/logo.jpg"
+          if [ ! -f "$LOGO" ]; then
+            echo "::error::Falta logo.jpg en la raiz del repositorio"
+            exit 1
+          fi
+          RES="$RUNNER_TEMP/app/android/app/src/main/res"
+          cd "$RUNNER_TEMP"
+          BG="#2B2F35"
+          convert -size 660x660 xc:black -fill white -draw 'rectangle 36,36 623,623' -blur 0x18 mask.png
+          convert "$LOGO" -resize 1024x1024! -crop 660x660+182+182 +repage mask.png -alpha off -compose CopyOpacity -composite art.png
+          convert -size 1270x1270 "xc:$BG" art.png -gravity center -compose over -composite full.png
+          convert full.png -gravity center -crop 840x840+0+0 +repage square.png
+          convert square.png \( -size 840x840 xc:none -fill white -draw 'circle 420,420 420,1' \) -compose DstIn -composite round.png
+          for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+            IFS=: read -r name s f <<< "$d"
+            convert square.png -resize ${s}x${s} "$RES/mipmap-$name/ic_launcher.png"
+            convert round.png -resize ${s}x${s} "$RES/mipmap-$name/ic_launcher_round.png"
+            convert full.png -resize ${f}x${f} "$RES/mipmap-$name/ic_launcher_foreground.png"
+          done
+          sed -i "s/#[0-9A-Fa-f]\{6,8\}/$BG/" "$RES/values/ic_launcher_background.xml"
+          find "$RES" -name splash.png | while read -r f; do
+            size=$(identify -format '%wx%h' "$f")
+            side=$(identify -format '%[fx:int(min(w,h)*0.6)]' "$f")
+            convert -size $size "xc:$BG" \( square.png -resize ${side}x${side} \) -gravity center -composite "$f"
+          done
+
       - name: Compilar APK
         run: |
           cd "$RUNNER_TEMP/app/android"
@@ -63,4 +91,3 @@ jobs:
         with:
           name: kaliwood-apk
           path: kaliwood.apk
-
