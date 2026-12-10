@@ -38,6 +38,32 @@ jobs:
           mkdir -p "$RUNNER_TEMP/app/www"
           cp "$SRC" "$RUNNER_TEMP/app/www/index.html"
 
+      - name: Incluir los estilos en la app
+        run: |
+          cd "$RUNNER_TEMP/app"
+          cat > estilos.js <<'JS'
+          const fs = require('fs');
+          const { execSync } = require('child_process');
+          const file = 'www/index.html';
+          let html = fs.readFileSync(file, 'utf8');
+          const cdn = /<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>/;
+          if (cdn.test(html)) {
+            const re = /<script>\s*(tailwind\.config\s*=[\s\S]*?)<\/script>/;
+            const m = html.match(re);
+            const tailwind = {};
+            if (m) new Function('tailwind', m[1])(tailwind);
+            const config = Object.assign({}, tailwind.config, { content: ['./www/index.html'] });
+            fs.writeFileSync('tailwind.config.js', 'module.exports = ' + JSON.stringify(config));
+            fs.writeFileSync('in.css', '@tailwind base; @tailwind components; @tailwind utilities;');
+            execSync('npx -y tailwindcss@3.4.17 -c tailwind.config.js -i in.css -o out.css --minify', { stdio: 'inherit' });
+            const css = fs.readFileSync('out.css', 'utf8');
+            html = html.replace(cdn, '').replace(re, '');
+            html = html.replace('</head>', () => '<style>' + css + '</style></head>');
+            fs.writeFileSync(file, html);
+          }
+          JS
+          node estilos.js
+
       - name: Crear proyecto Android
         run: |
           cd "$RUNNER_TEMP/app"
@@ -47,7 +73,9 @@ jobs:
           npm install @capacitor/core@8 @capacitor/android@8
           npm install -D @capacitor/cli@8
           npx cap init KALIWOOD com.kaliwood.app --web-dir www
+          node -e "const f='capacitor.config.json',c=require('./'+f);c.backgroundColor='#141619';require('fs').writeFileSync(f,JSON.stringify(c))"
           npx cap add android
+          sed -i 's|<item name="android:background">@null</item>|&<item name="android:windowBackground">#141619</item>|' android/app/src/main/res/values/styles.xml
 
       - name: Instalar ImageMagick
         run: |
